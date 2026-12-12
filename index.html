@@ -4,12 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>IIT Delhi 3D Campus Game</title>
+    <meta name="description" content="Walk around a 3D model of the IIT Delhi campus in your browser." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
       canvas { display: block; }
+      /* Loading screen: shown at once, before the game code arrives; src/ui/loading.js removes it. */
+      #loading {
+        position: fixed; inset: 0; z-index: 1000;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        background: linear-gradient(#87ceeb, #b9dcae);
+        font: 600 18px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1d3320;
+        transition: opacity 0.6s;
+      }
+      #loading .title { font-size: 26px; font-weight: 800; letter-spacing: 0.02em; }
+      #loading .bar { width: 220px; height: 6px; border-radius: 3px; background: rgba(29, 51, 32, 0.15); overflow: hidden; }
+      #loading .bar::after {
+        content: ''; display: block; width: 40%; height: 100%; border-radius: 3px; background: #2f6b35;
+        animation: loading-slide 1.2s ease-in-out infinite;
+      }
+      #loading .note { font-size: 14px; font-weight: 500; opacity: 0.75; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      @keyframes loading-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
     </style>
   </head>
   <body>
+    <div id="loading">
+      <div class="title">IIT Delhi 3D Campus</div>
+      <div class="bar"></div>
+      <div class="note">Loading campus…</div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

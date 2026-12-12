@@ -33,6 +33,7 @@ import { createPool } from './world/pool.js';
 import { createGroundMaterial } from './world/groundCover.js';
 import { createLawnEdges } from './world/lawnEdges.js';
 import { createGrass } from './world/grass.js';
+import { hideLoading, showLoadingError } from './ui/loading.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -246,7 +247,13 @@ async function start() {
     if (landmarks.jumps.length) createQuickTravel(landmarks.jumps, goTo);
   }
 }
-start().catch((err) => console.error('Game failed to start:', err));
+start()
+  // Hide the loading screen after the first frame with the player in it has been drawn.
+  .then(() => requestAnimationFrame(() => requestAnimationFrame(hideLoading)))
+  .catch((err) => {
+    console.error('Game failed to start:', err);
+    showLoadingError();
+  });
 
 // ---------- Building inspector ----------
 // Option+click a building to see its name and OSM ID (kept on purpose, so the
