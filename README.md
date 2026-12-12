@@ -20,14 +20,16 @@ Works best on a laptop or desktop with a keyboard and mouse, in Chrome.
 | M | Full campus map (click a name to go there) |
 | Option + click | Building info |
 
-The **Jump to** list at the top left takes you straight to a hostel, gate, ground or landmark. The minimap at the top right shows where you are.
+The **Jump to** list at the top left takes you straight to a hostel, gate, ground or landmark. Click its title to fold the list away, and click again to open it.
+
+The minimap at the top right shows where you are. **Click the minimap (or press M) to open the full campus map, then click any name on it (a building, hostel, ground or road) to jump straight there.** It works like the Jump to list, but for every place shown on the map. Scroll to zoom and drag to move the map.
 
 ## What's in it
 
 - The campus layout (buildings, roads, grounds, the boundary wall) built from OpenStreetMap data
 - Hand-made 3D versions of many buildings, including hostels, the Main Building, LHC, the Central Library, SAC and the sports grounds
 - Trees, lawns with kerb stones, grass and road markings
-- A minimap and a full map you can zoom and click
+- A minimap and a full map you can zoom, drag and click to jump anywhere
 - Quick travel to dozens of places (the Jump to list)
 
 The world shows outsides only, apart from a few buildings you can walk into. It is a fan project and not an official IIT Delhi product. Some details may not match the real campus.
