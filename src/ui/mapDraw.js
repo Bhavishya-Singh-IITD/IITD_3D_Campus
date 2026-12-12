@@ -23,6 +23,7 @@ export const MAP_COLORS = {
   concrete: '#aaa79f',
   courtPaint: '#4c7d59',
   fence: 'rgba(30,45,35,0.85)',
+  kerb: '#d8d0bf', // small kerb stones round the lawns (lawnEdges.js)
   road: '#5a5a5a',
   footway: '#c9c9c9',
   cycleStand: '#7d8a96',
@@ -80,6 +81,18 @@ export function drawCampus(g, data, pxPerMetre) {
     path(gr.polygon, true);
     g.fillStyle = MAP_COLORS[style];
     g.fill();
+  }
+
+  // Kerb stones round the lawns (gaps where paths join)
+  if (data.kerbs?.length) {
+    g.strokeStyle = MAP_COLORS.kerb;
+    g.lineWidth = Math.max(0.3, 0.8 / pxPerMetre);
+    g.beginPath();
+    for (const [a, b] of data.kerbs) {
+      g.moveTo(a[0], a[1]);
+      g.lineTo(b[0], b[1]);
+    }
+    g.stroke();
   }
 
   // Fences round the sports grounds (gaps at the gates)

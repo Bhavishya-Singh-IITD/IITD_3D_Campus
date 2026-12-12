@@ -30,6 +30,9 @@ import { createHostels } from './world/hostels.js';
 import { createStyledHostels } from './world/styledHostels.js';
 import { createSportsGrounds } from './world/sportsGrounds.js';
 import { createPool } from './world/pool.js';
+import { createGroundMaterial } from './world/groundCover.js';
+import { createLawnEdges } from './world/lawnEdges.js';
+import { createGrass } from './world/grass.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -49,13 +52,11 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.8);
 sun.position.set(600, 1000, 400);
 scene.add(sun);
 
-// Base ground under the whole campus. Cut into 50 m squares: as two huge triangles its depth
-// came out a few centimetres wrong close to the camera, so flat paving laid just above it
-// (e.g. Satpura's forecourt) vanished when seen from eye height.
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(5000, 5000, 100, 100),
-  new THREE.MeshLambertMaterial({ color: 0x9aa77a })
-);
+// Base ground under the whole campus: rough wild grass (groundCover.js). Cut into 50 m
+// squares: as two huge triangles its depth came out a few centimetres wrong close to the
+// camera, so flat paving laid just above it (e.g. Satpura's forecourt) vanished when seen
+// from eye height.
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000, 100, 100), createGroundMaterial('wild'));
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
@@ -69,6 +70,7 @@ let player = null;
 let landmarks = null;
 let props = null;
 let mainBuilding = null;
+let grass = null;
 let minimap = null;
 let coords = null;
 let fullMap = null;
@@ -190,11 +192,26 @@ async function start() {
     console.warn('Landmarks not loaded:', err.message);
   }
   const blockers = [...props.colliders, ...gates.colliders, ...rooms.colliders, ...mainBuilding.colliders, ...lhc.colliders, ...dograInside.colliders, ...hostels.colliders, ...styled.colliders, ...sports.colliders, ...pool.colliders];
+  const floors = [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...library.floors, ...libraryInside.floors, ...hostels.floors, ...styled.floors, ...satpuraInside.floors, ...sports.floors, ...pool.floors];
+  // Small kerb stones and a soil strip round every lawn (also sets campus.shown.kerbs for the
+  // maps), and 3D grass tufts near the camera on open ground and lawns. Both are extras: if
+  // one fails, the game still runs without it.
+  let lawnEdges = { covered: [] };
+  try {
+    lawnEdges = createLawnEdges(scene, campus.shown, { blockers, floors });
+  } catch (err) {
+    console.warn('Lawn edges not built:', err.message);
+  }
+  try {
+    grass = createGrass(scene, campus.shown, { covered: lawnEdges.covered, blockers, floors, spots: groundText.nameSpots });
+  } catch (err) {
+    console.warn('Grass not built:', err.message);
+  }
   // Trees, bushes, flower beds (also sets campus.shown.vegetation for the maps)
   const plants = createVegetation(scene, campus.shown, { avoid: [...blockers, ...lhc.avoid, ...dograRoute.avoid, ...hostels.avoid, ...styled.avoid, ...pool.avoid], keepClear: jumpViews(landmarks?.jumps) });
   collision = createCollision(campus.data, {
     extraPolygons: blockers,
-    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...library.floors, ...libraryInside.floors, ...hostels.floors, ...styled.floors, ...satpuraInside.floors, ...sports.floors, ...pool.floors],
+    floors,
     ranged: [...dograRoute.ranged, ...dograInside.ranged, ...libraryInside.ranged, ...satpuraInside.ranged, ...styled.ranged, ...pool.ranged],
     ceilings: [...satpuraInside.ceilings, ...styled.ceilings],
     trunks: plants.trunks,
@@ -308,6 +325,7 @@ function animate() {
     fullMap?.setPlayer(player.object.position, followCam.yaw);
   }
   props?.update(timer.getElapsed());
+  grass?.update(camera, timer.getElapsed());
   mainBuilding?.update(timer.getElapsed());
   renderer.render(scene, camera);
   if (landmarks && player) {

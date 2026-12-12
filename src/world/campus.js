@@ -10,6 +10,7 @@ import { insideCampus } from './boundary.js';
 import { buildFacades, insideRing, segDistance } from './facades.js';
 import { buildHostelShells } from './hostels.js';
 import { buildStyledShells } from './styledHostels.js';
+import { createGroundMaterial, addStripes } from './groundCover.js';
 
 // ---------- Colours ----------
 const BUILDING_COLORS = {
@@ -22,7 +23,7 @@ const BUILDING_COLORS = {
 
 // Flat layers: higher layer = drawn on top. y lift + polygonOffset avoid flicker.
 const GROUND_STYLES = {
-  grass: { color: 0x6aa84f, layer: 1 }, // landuse=grass, leisure=park
+  grass: { color: 0x6aa84f, layer: 1, lawn: true }, // landuse=grass, leisure=park: lawn texture (groundCover.js)
   wood: { color: 0x3f7a3a, layer: 1 },
   sports: { color: 0x4c9a45, layer: 2 }, // pitch, track, sports_centre, stadium
   water: { color: 0x3a7bd5, layer: 3 },
@@ -229,7 +230,8 @@ function roadTexture(kind) {
   return tex;
 }
 
-function flatMaterial({ color, layer, texture }) {
+function flatMaterial({ color, layer, texture, lawn }) {
+  if (lawn) return createGroundMaterial('lawn', { layer });
   return new THREE.MeshLambertMaterial({
     color,
     map: texture ? roadTexture(texture) : null,
@@ -240,6 +242,12 @@ function flatMaterial({ color, layer, texture }) {
 }
 
 const layerY = (layer) => layer * 0.03;
+
+function polygonArea(poly) {
+  let a = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += (poly[j][0] - poly[i][0]) * (poly[j][1] + poly[i][1]);
+  return Math.abs(a / 2);
+}
 
 // ---------- Sky bridges ----------
 const BRIDGE_COLOR = 0xd9d4c7; // light concrete
@@ -392,6 +400,8 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
     if (!style || g.sport3d) continue; // sports grounds: sportsGrounds.js paints them
     try {
       const geo = groundGeometry(g, layerY(GROUND_STYLES[style].layer));
+      // Lawns: mowing stripes along their longest edge (big lawns only)
+      if (geo && GROUND_STYLES[style].lawn) addStripes(geo, g.polygon, polygonArea(g.polygon));
       if (geo) (groundGeos[style] ||= []).push(geo);
     } catch {
       skipped++;

@@ -241,6 +241,7 @@ export function createGroundText(scene, data) {
 
   // ----- Ground names -----
   const placed = [];
+  const nameSpots = [];
   for (const g of groundLabels(data)) {
     if (!inCampus(g.cx, g.cz)) continue;
     // Sports grounds have their name on a board over the gate instead (sportsGrounds.js)
@@ -265,6 +266,7 @@ export function createGroundText(scene, data) {
       upX = -upX; upZ = -upZ;
     }
     const mesh = new THREE.Mesh(flatPlane(w, h, box.cx, box.cz, upX, upZ), decalMaterial(tex));
+    nameSpots.push({ cx: box.cx, cz: box.cz, ux: upX, uz: upZ, w, h }); // grass.js keeps tufts off it
     mesh.name = `ground-text-${g.name}`;
     mesh.renderOrder = 1;
     scene.add(mesh);
@@ -304,5 +306,5 @@ export function createGroundText(scene, data) {
   }
 
   console.log(`Ground text: ${markings} "MAIN ROAD" markings; ${roadNames} road names; grounds: ${placed.join(', ')}`);
-  return { route, textSpots };
+  return { route, textSpots, nameSpots };
 }
