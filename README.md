@@ -47,6 +47,11 @@ npm run preview    # serves dist/ locally
 
 `npm run fetch-osm` downloads fresh map data into `public/data/campus.json`.
 
+## Made by
+
+- **Bhavishya Singh** ([@Bhavishya-Singh-IITD](https://github.com/Bhavishya-Singh-IITD))
+- **Ritik** ([@rit7k](https://github.com/rit7k))
+
 ## Built with
 
 - [Three.js](https://threejs.org) and [Vite](https://vite.dev), plain JavaScript, no backend
