@@ -2,7 +2,7 @@
 
 Walk around a 3D model of the IIT Delhi campus in your browser. You play a small robot and can explore the roads, lawns, hostels, sports grounds and main buildings.
 
-**Play:** _link coming soon_
+**Play:** https://iitd-3d-campus.vercel.app
 
 Works best on a laptop or desktop with a keyboard and mouse, in Chrome.
 
