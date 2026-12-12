@@ -1,4 +1,4 @@
-# IIT Delhi 3D Campus Game
+# IIT Delhi 3D Campus
 
 Walk around a 3D model of the IIT Delhi campus in your browser. You play a small robot and can explore the roads, lawns, hostels, sports grounds and main buildings.
 
