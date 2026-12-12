@@ -1,15 +1,14 @@
-// Third-person player: loads public/models/character.glb (Idle / Walk / Run
-// animations), falls back to a capsule if the model is missing, and moves with
-// WASD relative to the camera. Shift = run. Space = a small jump.
+// Third-person player: loads both characters (src/player/characters.js, picked in the
+// bottom-left picker), falls back to a capsule if no model loads, and moves with WASD
+// relative to the camera. Shift = run. Space = a small jump.
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CHARACTERS, loadCharacter, saveCharacter, savedCharacter } from './characters.js';
 
 const WALK_SPEED = 4; // m/s
 const RUN_SPEED = 8; // m/s
 const ACCELERATION = 12; // how quickly speed changes (higher = snappier)
 const TURN_RATE = 10; // how quickly the character turns to face movement
-const MODEL_HEIGHT = 1.75; // m, model is scaled to this height
 const FADE_TIME = 0.25; // s, animation cross-fade
 const JUMP_HEIGHT = 0.7; // m, a small hop
 const GRAVITY = 20; // m/s², a bit more than real so the hop feels snappy
@@ -64,61 +63,30 @@ function makeCapsule() {
   return group;
 }
 
-function findClip(clips, patterns) {
-  for (const re of patterns) {
-    const clip = clips.find((c) => re.test(c.name));
-    if (clip) return clip;
-  }
-  return null;
-}
-
-async function loadCharacter(root) {
-  const url = `${import.meta.env.BASE_URL}models/character.glb`;
-  const gltf = await new GLTFLoader().loadAsync(url);
-  const model = gltf.scene;
-
-  // Scale to MODEL_HEIGHT and stand it on the ground.
-  let box = new THREE.Box3().setFromObject(model);
-  const height = box.max.y - box.min.y;
-  if (height > 0) model.scale.multiplyScalar(MODEL_HEIGHT / height);
-  box = new THREE.Box3().setFromObject(model);
-  model.position.y -= box.min.y;
-  root.add(model);
-
-  const mixer = new THREE.AnimationMixer(model);
-  const clips = gltf.animations;
-  const pick = {
-    idle: findClip(clips, [/^idle$/i, /idle/i]),
-    walk: findClip(clips, [/^walk(ing)?$/i, /^(?!.*jump).*walk/i]),
-    run: findClip(clips, [/^run(ning)?$/i, /^(?!.*jump).*run/i]),
-    jump: findClip(clips, [/^jump$/i, /jump/i]),
-  };
-  const actions = {};
-  for (const [name, clip] of Object.entries(pick)) if (clip) actions[name] = mixer.clipAction(clip);
-  if (actions.jump) {
-    actions.jump.setLoop(THREE.LoopOnce, 1); // play once and hold the last pose until landing
-    actions.jump.clampWhenFinished = true;
-  }
-  console.log('Character loaded. Animations:', clips.map((c) => c.name).join(', '));
-  return { mixer, actions };
-}
-
 // ---------- Player ----------
 export async function createPlayer(scene) {
   const root = new THREE.Group();
   root.name = 'player';
   scene.add(root);
 
+  // Load every character now, so switching is instant and the picker gets its pictures.
+  const loaded = await Promise.all(
+    CHARACTERS.map((def) =>
+      loadCharacter(def).catch((err) => {
+        console.warn(`${def.file} could not be loaded.`, err?.message || err);
+        return null;
+      })
+    )
+  );
+  const characters = new Map(loaded.filter(Boolean).map((c) => [c.def.id, c]));
+
   let mixer = null;
   let actions = {};
-  try {
-    ({ mixer, actions } = await loadCharacter(root));
-  } catch (err) {
-    console.warn('character.glb could not be loaded, using a capsule instead.', err?.message || err);
-    root.add(makeCapsule());
-  }
+  let current = null; // the action playing now
+  let characterId = null;
+  let airborne = false;
+  let waving = false; // the Wave clip after switching character, until it ends or you move
 
-  let current = null;
   function play(name, fade = FADE_TIME) {
     const next = actions[name] || (name === 'run' ? actions.walk : null) || actions.idle;
     if (!next || next === current) return;
@@ -126,14 +94,50 @@ export async function createPlayer(scene) {
     if (current) current.fadeOut(fade);
     current = next;
   }
-  play('idle');
+
+  // Swap the model under the player; position, facing and speed stay as they are.
+  function setCharacter(id) {
+    const c = characters.get(id);
+    if (!c || id === characterId) return false;
+    const old = characters.get(characterId);
+    if (old) {
+      root.remove(old.model);
+      old.mixer.stopAllAction();
+    }
+    root.add(c.model);
+    c.mixer.timeScale = mixer ? mixer.timeScale : 1;
+    ({ mixer, actions } = c);
+    current = null;
+    characterId = id;
+    saveCharacter(id);
+    play('idle', 0);
+    if (actions.wave && !airborne) {
+      play('wave', 0.15);
+      waving = true;
+    }
+    return true;
+  }
+
+  if (characters.size) {
+    const first = characters.has(savedCharacter()) ? savedCharacter() : characters.keys().next().value;
+    setCharacter(first);
+    waving = false;
+    play('idle', 0);
+  } else {
+    console.warn('No character could be loaded, using a capsule instead.');
+    root.add(makeCapsule());
+  }
+  for (const c of characters.values()) {
+    c.mixer.addEventListener('finished', (e) => {
+      if (e.action === c.actions.wave) waving = false;
+    });
+  }
 
   const keys = createKeyboard();
   const velocity = new THREE.Vector2(); // x, z in m/s
   let facing = 0; // yaw; 0 = facing +z
   let speedMultiplier = 1; // set from the HUD speed slider (1 = normal)
   let verticalSpeed = 0; // m/s, + = up
-  let airborne = false;
 
   function update(dt, cameraYaw, collision) {
     // Direction from keys, relative to where the camera looks.
@@ -204,8 +208,11 @@ export async function createPlayer(scene) {
 
     // Animation
     const fade = landed ? JUMP_FADE : FADE_TIME;
-    if (airborne && actions.jump) {
-      // keep the jump pose
+    if (moving || airborne) waving = false;
+    if (airborne) {
+      // keep the jump pose (or, with no Jump clip, whatever was playing at take-off)
+    } else if (waving) {
+      // finish the wave
     } else if (!moving || actualSpeed < 0.3) play('idle', fade);
     else play(running ? 'run' : 'walk', fade);
     if (mixer) mixer.update(dt);
@@ -226,7 +233,17 @@ export async function createPlayer(scene) {
     if (mixer) mixer.timeScale = Math.min(m, 3);
   }
 
-  return { object: root, update, place, setSpeedMultiplier };
+  return {
+    object: root,
+    update,
+    place,
+    setSpeedMultiplier,
+    setCharacter,
+    get characterId() {
+      return characterId;
+    },
+    characters, // id -> { def, model, mixer, actions }, for the picker's pictures
+  };
 }
 
 // ---------- Spawn ----------

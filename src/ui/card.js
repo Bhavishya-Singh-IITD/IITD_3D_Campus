@@ -1,12 +1,12 @@
-// Info card (bottom left): a title, a coloured tag, facts or text lines, a note at the
+// Info card (bottom left, above the character picker): a title, a coloured tag, facts or text lines, a note at the
 // bottom, and a × button (top right) to close it.
 // Used by the building inspector (Option+click) and the landmark info card.
 
 const CSS = `
-.ic{position:fixed;left:12px;bottom:48px;width:300px;max-width:calc(100vw - 24px);z-index:20;
+.ic{position:fixed;left:12px;bottom:184px;max-height:calc(100vh - 196px);overflow-y:auto;width:300px;max-width:calc(100vw - 24px);z-index:20;
   color:#f3f5f8;font:13px/1.45 system-ui,-apple-system,sans-serif;
   background:linear-gradient(165deg,rgba(34,40,54,.94),rgba(17,20,28,.94));
-  border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow-x:hidden;
   box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .ic[hidden]{display:none}
