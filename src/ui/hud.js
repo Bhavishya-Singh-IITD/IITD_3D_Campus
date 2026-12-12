@@ -12,11 +12,11 @@ export function createControlsHint() {
 }
 
 // ---------- Speed control ----------
-// 1x = normal speed (also the slowest). No upper limit: typing a big number
-// grows the slider's range. Saved in the browser so it survives a refresh.
+// 1x = normal speed (also the slowest), 25x the fastest (owner, 13 Dec). The slider
+// covers the whole range. Saved in the browser so it survives a refresh.
 const STORAGE_KEY = 'iitd-campus-game.speed';
 const MIN_SPEED = 1;
-const DEFAULT_SLIDER_MAX = 10;
+const MAX_SPEED = 25;
 const KEY_STEP = 0.5;
 
 const format = (v) => `${Number(v.toFixed(2))}x`;
@@ -24,7 +24,7 @@ const format = (v) => `${Number(v.toFixed(2))}x`;
 function loadSaved() {
   try {
     const v = parseFloat(localStorage.getItem(STORAGE_KEY));
-    return Number.isFinite(v) && v >= MIN_SPEED ? v : MIN_SPEED;
+    return Number.isFinite(v) ? Math.min(MAX_SPEED, Math.max(MIN_SPEED, v)) : MIN_SPEED;
   } catch {
     return MIN_SPEED;
   }
@@ -45,6 +45,7 @@ export function createSpeedControl({ onChange } = {}) {
   const slider = document.createElement('input');
   slider.type = 'range';
   slider.min = String(MIN_SPEED);
+  slider.max = String(MAX_SPEED);
   slider.step = '0.1';
   slider.style.cssText = 'width:140px;cursor:pointer;';
 
@@ -59,9 +60,7 @@ export function createSpeedControl({ onChange } = {}) {
 
   function set(v) {
     if (!Number.isFinite(v)) return;
-    value = Math.max(MIN_SPEED, v);
-    const max = Math.max(DEFAULT_SLIDER_MAX, Math.ceil(value));
-    if (Number(slider.max) !== max) slider.max = String(max);
+    value = Math.min(MAX_SPEED, Math.max(MIN_SPEED, v));
     slider.value = String(value);
     number.textContent = format(value);
     try {
