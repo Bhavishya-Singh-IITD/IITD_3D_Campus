@@ -30,8 +30,6 @@ import { createHostels } from './world/hostels.js';
 import { createStyledHostels } from './world/styledHostels.js';
 import { createSportsGrounds } from './world/sportsGrounds.js';
 import { createPool } from './world/pool.js';
-import { CHARACTERS, renderPortrait } from './player/characters.js';
-import { createCharacterPicker } from './ui/characterPicker.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -205,16 +203,6 @@ async function start() {
   });
   player = await createPlayer(scene);
   player.setSpeedMultiplier(speedControl.value);
-  // Bottom left: a small picture of each character; click one to play as it.
-  const available = CHARACTERS.filter((c) => player.characters.has(c.id));
-  if (available.length) {
-    const picker = createCharacterPicker({
-      characters: available,
-      current: player.characterId,
-      onPick: (id) => player.setCharacter(id),
-    });
-    for (const c of available) picker.setPicture(c.id, renderPortrait(player.characters.get(c.id)));
-  }
 
   const spawn = spawnAtGate(campus.data, collision);
   if (spawn) {

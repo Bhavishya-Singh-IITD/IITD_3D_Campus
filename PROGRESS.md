@@ -1,7 +1,7 @@
 # PROGRESS: IIT Delhi 3D Campus Game
 
 Last updated in the twenty-third session ("character", 12 Dec 2026). HANDOFF.md has been deleted; this file is the only handoff.
-**Twenty-third session (character):** the owner renamed the session "character" and asked: "Ab isme character change kar de. Isme ek male character rakh dena, ek female character rakh dena, aur screen ke bottom left mein character choose karne ka option de dena. Dono jo character honge, unko chhota-chhota bana ke de dena ... jo character ko click karoge, wo character aa jayega tumhare paas ... kisi website se character ko download kar lena." Built: see "Characters (twenty-third session)" just after the Nalanda section. The robot (`character.glb`) is gone. Checked with headless screenshots (both characters from the front and back, the wave after switching, walking, running, the picker close up, the Option+click card above the picker, the choice kept after a reload), draw calls and `npm run build`. Committed and pushed without asking (standing rule), then the dev server was started.
+**Twenty-third session (character):** the owner asked for a male and a female character with a picker at the bottom left (small pictures, click to switch), downloaded from a website. Built with Quaternius's CC0 "Ultimate Modular Men / Women" Casual characters (Idle, Walk, Run, Wave; no jump clip), committed and pushed. The owner then said: "Nahi yaar, yeh achha nahi lag raha. Jo pehle tha, robot jaisa, wahi same kar de, pehle jaisa." So that commit was reverted in full: the robot `character.glb` is back, the picker and the two models are gone, and the info card is back at `bottom: 48px`. Nothing else changed. If characters come up again: the owner did not like those two Quaternius models (low-poly, big-head look); ask what style they want before building.
 **Twenty-second session (nalanda):** the owner renamed the session "nalanda" and asked: "Nalanda hostel bhi bana de. Kailash Himadri Sehadri jaise design ke upar hi Nalanda bana dena", with a screenshot from (-931.6, -120.7), west of Nalanda, looking at its long west face: "Entry yahan se banani hai, jahan se maine screenshot bheja hai." Hostel work, so no questions were asked (standing rule). Built: see "Nalanda (twenty-second session)" just after the Mother Dairy and SCOOPS section. Checked with headless screenshots (the jump with the normal camera, the owner's view, the porch close up, from the air, the wing side, the full map), a walk test at the jump, draw calls and `npm run build`. Committed and pushed without asking (standing rule), then the dev server was started.
 **Twenty-first session (mother dairy, scoops):** the owner renamed the session "mother dairy, scoops" and asked: "Mother Dairy scoops ko, Amul Nescafe Shiro Cafe, is tarah se jaise banaya hua hai, us tarah se bana do in dono ko bhi. baaki kuch bhi change nahi hona chahiye." Built: see "Mother Dairy and SCOOPS (twenty-first session)" just after the Zanskar section. Both OSM "Mother Dairy" shops were done (the message does not say which one; TODO owner). Checked with headless screenshots (each shop from the front and at an angle), `npm run build`. Committed and pushed without asking (standing rule), then the dev server was started. This closes the thirteenth session's list (Mother Dairy, `images (28).jpeg`, used for the colours).
 **Twentieth session (Zanskar):** the owner renamed the session "Zanskar" and sent `/Users/bhavishya0309gmail.com/Documents/Screenshots/zanskar-hostel-hauz-khas-delhi-hostels-8kzbbhib18.avif` (Zanskar's entrance: a porch in the inside corner between two brick wings; the file name says "Hauz Khas" but the board in it reads "Zanskar House, IIT Delhi") with "zanskar bana". Hostel work, so no questions were asked (standing rule). Built: see "Zanskar (twentieth session)" just after the Department of Management Studies section. The entrance is in the L's inside corner, facing north-north-west (OSM's outline has only that one inside corner, and the service road from M. Visvesvaraya Marg ends in front of it); the photo does not say which corner, so this is the first thing for the owner to check. Checked with headless screenshots (the jump with the normal camera, a photo-like view, the porch and board close up, the ramp side, the left side, the tall creeper, the Main Road face, the back from the air, a courtyard from above, the hall roof, the zoomed full map and the minimap), walk tests, camera room at the jump (30 m), draw calls and `npm run build`. Committed and pushed without asking (standing rule), then the dev server was started. Still open from the thirteenth session's list: Mother Dairy (`images (28).jpeg`).
@@ -378,17 +378,6 @@ Built in the Himadri design (`src/world/himadri.js`, the same as Kailash and Sah
 - Draw calls: Nalanda's own meshes are 7 calls and about 10k triangles. The jump view (looking east over the whole campus) shows 365 calls / 1.39M triangles, but nearly all of that is the rest of the campus (hiding the Himadri-design meshes removes only 7 calls).
 - TODO (owner to verify): that way/1256014190 and way/44408528 are part of Nalanda; the storeys (G+7 means 8 floors, the Kailash design has 7; offered to make Nalanda 8); the Hindi spelling नालंदा; the porch's exact spot along the west face.
 
-## Characters (twenty-third session)
-
-Two characters, a man and a woman, picked in a small panel at the bottom left (just above the controls hint). Each button shows a small full-body picture of the character; click one and the player turns into it on the spot (same place, facing and speed) and waves once. The choice is saved in the browser (`localStorage` key `iitd-campus-game.character`); the default is the man.
-- Models: Quaternius, "Ultimate Modular Men" (`Casual_Hoodie`, purple hoodie, shorts) and "Ultimate Modular Women" (`Casual`, white top, orange trousers), both **CC0** (quaternius.com/packs/ultimatemodularcharacters.html). Downloaded from the GitHub mirror `LuanDucate/Ducz.CharacterCreator` (`public/models/Male/Casual_Hoodie.glb`, `public/models/Female/Casual.glb`, about 1.6 MB each with 24 animations). A scratchpad Python script (temporary) cut them down to four animations, **Idle, Walk, Run, Wave**, and repacked the buffer: `public/models/male.glb` 886 kB, `public/models/female.glb` 910 kB. (The `trebeljahr/quaternius-showcase` copies have no animations.)
-- **No jump animation** in these packs: during a jump the character keeps whatever it was doing at take-off (idle or walk/run pose). If the owner wants a real jump pose, a Quaternius pack with a Jump clip on the same rig is needed.
-- Heights: man 1.75 m, woman 1.68 m (`CHARACTERS` in `src/player/characters.js`). Both face +z, like the robot did.
-- Both models load at start (so switching is instant and the pictures can be drawn); the pictures are drawn once with a throw-away 112 x 144 WebGL renderer (`renderPortrait`), in the first moment of Idle.
-- The info card (Option+click, landmark card) moved up to sit above the picker: `bottom: 184px`, with `max-height` and scrolling for short windows.
-- Not on the maps: it is a screen control, not a place.
-- TODO (owner): which character to start with (now the man); whether the looks are right (hoodie and shorts, white top and trousers), more characters from the same packs (e.g. Worker, Suit, Casual_2) can be added to `CHARACTERS`.
-
 ## 1. Status by phase
 
 The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md does not contain them. `Phase/` is gitignored, so it exists only on the owner's laptop. A short copy of every phase is in section 7 of this file.
@@ -545,7 +534,7 @@ npm run fetch-osm  # re-downloads OSM data into public/data/campus.json
 
 - `fetch-osm` tries 3 Overpass servers with retries. `overpass-api.de` and kumi are often busy or return 502; the mail.ru server usually works.
 - Re-fetching is safe: all manual changes live in `src/world/overrides.js`, not in campus.json.
-- The built site is small: `dist/` is 3.3 MB (campus.json, landmarks.json, the two characters male.glb 886 kB and female.glb 910 kB, plus the JS bundle).
+- The built site is small: `dist/` is 1.6 MB (campus.json 282 kB, landmarks.json 24 kB, character.glb 464 kB, plus the JS bundle).
 
 **Controls:**
 - Click: look around with the mouse (pointer lock). Esc: free the mouse.
@@ -624,7 +613,7 @@ Second session setup (more hooks):
   - Axes: x = east (m), z = south (m).
   - `meta` holds bbox, centre and attribution.
 - `data/landmarks.json`: `landmarks` (id, name, category, osm ids, position, optional labelHeight, info, note) and `quickTravel` (the jump list: name, landmark or position, stand, group, spawn, lookUp, note). Also has an empty `unmatched` array.
-- `models/male.glb`, `models/female.glb` (twenty-third session): the two player characters, Quaternius "Ultimate Modular Men / Women" Casual_Hoodie and Casual (CC0), trimmed to Idle, Walk, Run, Wave. The robot `character.glb` was removed.
+- `models/character.glb`: player model, RobotExpressive by Tomás Laulhé (CC0, from the three.js examples). Animations include Idle, Walking, Running and Jump.
 
 ### src/
 - `main.js`:
@@ -695,8 +684,7 @@ Second session setup (more hooks):
 - `roadMarkings.js`: white lane markings on roads with `markings` (Main Road): dashed centre line (3 m paint, 4.5 m gap, gap under "MAIN ROAD" text via `groundText.textSpots`), solid edge lines broken where another road or footpath joins at an angle.
 
 **player/**
-- `characters.js` (twenty-third session): `CHARACTERS` (id, name, file, height), `loadCharacter(def)` (scales, stands on y = 0, picks Idle / Walk / Run / Jump / Wave clips), `renderPortrait(character)` (the picker's picture, PNG data URL), `savedCharacter` / `saveCharacter` (localStorage).
-- `player.js`: loads every character in `CHARACTERS` (falls back to a capsule if none loads); `setCharacter(id)` swaps the model in place and plays Wave once (ended by moving or jumping); exposes `characterId` and `characters`. Handles WASD movement relative to the camera, run, smooth turning, animation cross-fades and the Space jump (`JUMP_HEIGHT` 0.7 m, `GRAVITY` 20; a press counts if it is under 250 ms old; the Jump clip plays once, timed to the air time). `spawnAtGate` puts the player inside OSM gate ref 1, the Main Gate.
+- `player.js`: loads the character (falls back to a capsule if the model is missing). Handles WASD movement relative to the camera, run, smooth turning, animation cross-fades and the Space jump (`JUMP_HEIGHT` 0.7 m, `GRAVITY` 20; a press counts if it is under 250 ms old; the Jump clip plays once, timed to the air time). `spawnAtGate` puts the player inside OSM gate ref 1, the Main Gate.
 - `camera.js`: third-person follow camera with pointer lock and scroll zoom. Pulls in when a wall is in the way or the floor rises behind the player (long stairs), and stays 0.5 m above the floor under it. Has `setBehind`, `setPitch` and `lookUp`, and `distanceNow` (the camera's distance after the wall check; main.js hides the player under 1.5 m).
 - `collision.js`: grid collision (16 m cells, 0.4 m player radius, 0.2 m sub-steps). `trunks` option: tree trunks block the player but not the camera (h = 0).
   - Building footprints block; the player slides along walls.
@@ -718,7 +706,6 @@ Second session setup (more hooks):
 - `fullmap.js`: full campus map with scroll zoom, drag, "Show me" and the mouse coordinates. Hovering a name draws an orange box; a press that moves under 5 px is a click and calls `onPick` (main.js `goToMapName`). On success the map closes; otherwise a notice says "Can't go to X: no open spot nearby".
 - `coords.js`: "(x, y, z)" box under the minimap, plus `formatPosition`.
 - `menu.js`: the "Jump to" list (top left) with collapsible groups (open state saved in localStorage). Order follows `quickTravel`; a group sits where its first member is. Background `rgba(20,24,32,0.4)`.
-- `characterPicker.js` (twenty-third session): the bottom-left "Character" panel, one button per character with its picture and name; the chosen one has a yellow border. `createCharacterPicker({ characters, current, onPick })` returns `{ element, select, setPicture }`.
 - `card.js`: `createInfoCard({ onClose })` returns `{ show, hide, element, visible }`. `show({ title, untitled, tag, color, rows, lines, note })`. Has its own small stylesheet (`.ic` classes) and a slide-in animation that respects reduced motion.
 - `hud.js`: controls hint bar (bottom) and the speed slider (bottom right, saved in localStorage).
 - `style.css`: **empty** (Phase 4).
@@ -771,7 +758,7 @@ Building type comes from `classifyBuilding` in campus.js, which reads the **OSM 
 ### Player and camera
 - Walk 4 m/s, run 8 m/s, acceleration 12, turn rate 10.
 - Jump: 0.7 m high, gravity 20 m/s², about 0.5 s in the air.
-- Models scaled to 1.75 m (man) and 1.68 m (woman), cross-fade 0.25 s.
+- Model scaled to 1.75 m, cross-fade 0.25 s.
 - Speed slider multiplies speed: minimum 1x, slider shows up to 10x by default, no hard maximum.
 - Camera:
   - Distance 4–15 m, starts at 8.
@@ -1011,9 +998,9 @@ There is no deadline and no submission any more (owner, 11 Dec): the aim is the 
    - Optionally fix the dark passage ceilings at the same time.
 4. **Switch the landmark info card back on** (`SHOW_INFO_CARD = true` in `src/game/landmarks.js`) when the owner says so.
 5. **Phase 6, publish**, when the owner wants to share the game (Vercel or artifact, see section 8):
-   - Run `npm run build` and `npm run preview`. Check that campus.json, landmarks.json, male.glb and female.glb load from the built site (paths use `import.meta.env.BASE_URL`).
+   - Run `npm run build` and `npm run preview`. Check that campus.json, landmarks.json and character.glb load from the built site (paths use `import.meta.env.BASE_URL`).
    - Add the phone message "Best on a laptop with keyboard and mouse" on touch or small screens.
-   - Add the credits: "Map data © OpenStreetMap contributors" and "Characters: Quaternius (CC0)", in the start menu or a small corner link.
+   - Add the credits: "Map data © OpenStreetMap contributors" and "Character: RobotExpressive by Tomás Laulhé (CC0)", in the start menu or a small corner link.
    - Vercel steps for the owner: New Project → import the GitHub repo → framework Vite → build `npm run build` → output `dist`.
 6. **Phase 7, README.md:** one-line pitch, live link, GIF/screenshot placeholders, features, controls, how it was built with Claude Code (phases and rough times, from the git log), tech stack, credits and licences (OSM ODbL, character CC0).
 7. ~~Demo video and submission form~~: no submission (owner, 11 Dec). A demo video only if the owner wants one (good shots in section 8).
